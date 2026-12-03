@@ -1,1 +1,0 @@
-My Telegram License Server
