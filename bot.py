@@ -229,7 +229,7 @@ def main():
 
     if not ADMIN_USER_ID or not ADMIN_USER_ID.isdigit():
         raise RuntimeError(
-            "Render में सही ADMIN_USER_ID सेट करना जरूरी है।"
+            "Render ADMIN_USER_ID
         )
 
     get_db().close()
