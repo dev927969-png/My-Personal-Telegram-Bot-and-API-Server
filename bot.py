@@ -17,7 +17,6 @@ logging.basicConfig(
 
 logger = logging.getLogger(__name__)
 
-# Railway Variables से ये मान मिलेंगे
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 ADMIN_USER_ID = os.getenv("ADMIN_USER_ID")
 DB_PATH = os.getenv("DB_PATH", "bot.db")
@@ -25,7 +24,6 @@ DB_PATH = os.getenv("DB_PATH", "bot.db")
 
 def get_db():
     folder = os.path.dirname(DB_PATH)
-
     if folder:
         os.makedirs(folder, exist_ok=True)
 
@@ -44,7 +42,6 @@ def get_db():
 
 def is_admin(update: Update) -> bool:
     user = update.effective_user
-
     return bool(
         user
         and ADMIN_USER_ID
@@ -58,14 +55,10 @@ async def admin_only(update: Update) -> bool:
             "इस Bot को इस्तेमाल करने की अनुमति नहीं है।"
         )
         return False
-
     return True
 
 
-async def start(
-    update: Update,
-    context: ContextTypes.DEFAULT_TYPE
-):
+async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not await admin_only(update):
         return
 
@@ -81,10 +74,7 @@ async def start(
     )
 
 
-async def help_command(
-    update: Update,
-    context: ContextTypes.DEFAULT_TYPE
-):
+async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not await admin_only(update):
         return
 
@@ -99,10 +89,7 @@ async def help_command(
     )
 
 
-async def add_id(
-    update: Update,
-    context: ContextTypes.DEFAULT_TYPE
-):
+async def add_id(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not await admin_only(update):
         return
 
@@ -116,9 +103,7 @@ async def add_id(
     name = " ".join(context.args[1:]).strip()
 
     if len(account_id) > 128:
-        await update.effective_message.reply_text(
-            "ID बहुत लंबी है।"
-        )
+        await update.effective_message.reply_text("ID बहुत लंबी है।")
         return
 
     with get_db() as conn:
@@ -137,10 +122,7 @@ async def add_id(
     )
 
 
-async def list_ids(
-    update: Update,
-    context: ContextTypes.DEFAULT_TYPE
-):
+async def list_ids(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not await admin_only(update):
         return
 
@@ -164,9 +146,7 @@ async def list_ids(
             f"{account_id} | {name or 'बिना नाम'} | {state}"
         )
 
-    await update.effective_message.reply_text(
-        "\n".join(lines)
-    )
+    await update.effective_message.reply_text("\n".join(lines))
 
 
 async def change_active(
@@ -203,24 +183,15 @@ async def change_active(
     await update.effective_message.reply_text(message)
 
 
-async def stop_id(
-    update: Update,
-    context: ContextTypes.DEFAULT_TYPE
-):
+async def stop_id(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await change_active(update, context, 0)
 
 
-async def start_id(
-    update: Update,
-    context: ContextTypes.DEFAULT_TYPE
-):
+async def start_id(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await change_active(update, context, 1)
 
 
-async def set_name(
-    update: Update,
-    context: ContextTypes.DEFAULT_TYPE
-):
+async def set_name(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not await admin_only(update):
         return
 
@@ -248,17 +219,13 @@ async def set_name(
     await update.effective_message.reply_text(message)
 
 
-async def status(
-    update: Update,
-    context: ContextTypes.DEFAULT_TYPE
-):
+async def status(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not await admin_only(update):
         return
 
     with get_db() as conn:
         total, active = conn.execute(
-            "SELECT COUNT(*), "
-            "COALESCE(SUM(active), 0) FROM accounts"
+            "SELECT COUNT(*), COALESCE(SUM(active), 0) FROM accounts"
         ).fetchone()
 
     await update.effective_message.reply_text(
@@ -269,13 +236,13 @@ async def status(
 
 
 def main():
-    ifnotBOT_TOKEN:
-        raiseRuntimeError(
+    if not BOT_TOKEN:
+        raise RuntimeError(
             "Railway Variables में BOT_TOKEN सेट नहीं है।"
         )
 
-    ifnotADMIN_USER_ID .isdigit():
-        raiseRuntimeError(
+    if not ADMIN_USER_ID or not ADMIN_USER_ID.isdigit():
+        raise RuntimeError(
             "Railway Variables में ADMIN_USER_ID सही सेट नहीं है।"
         )
 
@@ -293,9 +260,9 @@ def main():
     app.add_handler(CommandHandler("status", status))
 
     logger.info("Telegram Controller started.")
-
     app.run_polling()
 
 
 if __name__ == "__main__":
     main()
+    
