@@ -269,13 +269,13 @@ async def status(
 
 
 def main():
-    if not BOT_TOKEN:
-        raise RuntimeError(
+    ifnotBOT_TOKEN:
+        raiseRuntimeError(
             "Railway Variables में BOT_TOKEN सेट नहीं है।"
         )
 
-    if not ADMIN_USER_ID or not ADMIN_USER_ID.isdigit():
-        raise RuntimeError(
+    ifnotADMIN_USER_ID .isdigit():
+        raiseRuntimeError(
             "Railway Variables में ADMIN_USER_ID सही सेट नहीं है।"
         )
 
